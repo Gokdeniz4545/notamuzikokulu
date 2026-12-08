@@ -479,12 +479,20 @@ function ratingOf(reviews) {
 /** Test ürünü mü? (sayfa üretilir ama noindex + sitemap dışı) */
 const isTestProduct = (p) => /(^|[-_])test([-_]|$)/i.test(p.slug) || /\btest\b/i.test(p.name);
 
+// Ana kategoriler (şeffaf görselleriyle) — sade ana sayfa için
+async function fetchTopCategories() {
+  const url = `${SUPABASE_URL}/rest/v1/categories?select=slug,name,image_path&parent_id=is.null&order=display_order.asc,name.asc`;
+  const res = await fetch(url, { headers: { apikey: ANON, Authorization: `Bearer ${ANON}` } });
+  if (!res.ok) throw new Error(`Kategoriler çekilemedi: ${res.status}`);
+  return res.json();
+}
+
 module.exports = {
   SITE, SUPABASE_URL,
   BUSINESS, BRANCHES, PRIMARY, ORG_ID, WEBSITE_ID, organizationLd, branchLd, websiteLd, siteGraphLd,
   sharedScripts, productScripts, header, footer, pinVersions,
   esc, stripHtml, excerpt, fmtTL,
   toUrl, imageUrls, canVariant, thumb, srcset,
-  catCard, injectBetween, fetchProducts, isTestProduct, priceFields,
+  catCard, injectBetween, fetchProducts, fetchTopCategories, isTestProduct, priceFields,
   fetchReviews, ratingOf,
 };

@@ -22,6 +22,7 @@ const {
   SITE, sharedScripts, header, footer, pinVersions,
   esc, stripHtml, fmtTL, catCard, injectBetween, fetchProducts, isTestProduct,
   priceFields, siteGraphLd, ORG_ID, WEBSITE_ID,
+  imageUrls, thumb, srcset, fetchTopCategories,
 } = require('./shared-chrome');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -441,6 +442,50 @@ ${rows.map((r) => `        <a class="home-cat-link" href="${esc(r.cat.slug)}.htm
       </div>`;
 }
 
+// ---- sade ana sayfa (geçici): vitrin + kategori kartları + ürünler ----
+const showable = (p) => p.stock > 0 && imageUrls(p.product_images).length;
+
+// Silindirdeki arkası şeffaf kategori görselleri (admin panelinden yönetiliyor)
+const cutout = (u, sizes, extra = '') =>
+  `<img src="${esc(thumb(u, 360))}" srcset="${esc(srcset(u))}" sizes="${sizes}" data-full="${esc(u)}" alt="" width="360" height="360" decoding="async"${extra} />`;
+
+function homeHeroHtml(cats) {
+  const art = cats.find((c) => c.slug === 'guitars' && c.image_path);
+  return `
+    <div class="home-hero">
+      <div class="home-hero-text">
+        <p class="home-hero-eyebrow">Açılışa özel %10 indirim</p>
+        <p class="home-hero-title">Enstrümanını seç, çalmaya başla</p>
+        <a class="home-hero-btn" href="products.html">Alışverişe Başla</a>
+      </div>
+      ${art ? `<div class="home-hero-art">${cutout(art.image_path, '(max-width: 768px) 40vw, 360px', ' fetchpriority="high"')}</div>` : ''}
+    </div>`;
+}
+
+function homeTilesHtml(cats) {
+  return `
+      <div class="home-tiles">
+${cats.filter((c) => c.image_path).map((c) => `        <a class="home-tile" data-cat="${esc(c.slug)}" href="products.html?cat=${esc(c.slug)}">
+          <span class="home-tile-media">${cutout(c.image_path, '(max-width: 768px) 30vw, 340px')}</span>
+          <span class="home-tile-name">${esc(c.name)}</span>
+        </a>`).join('\n')}
+      </div>`;
+}
+
+// Kategorilerden sırayla birer ürün alarak karışık bir vitrin
+function homeProductsHtml(rows, used, limit = 12) {
+  const picked = [];
+  for (let round = 0; round < limit && picked.length < limit; round++) {
+    for (const r of rows) {
+      if (picked.length >= limit) break;
+      const p = r.products.find((x) => showable(x) && !used.has(x.id));
+      if (p) { used.add(p.id); picked.push(p); }
+    }
+  }
+  // favori kalbi products.js'e bağlı; ana sayfada o script yok
+  return picked.map(catCard).join('').replace(/\s*<button type="button" class="cat-fav"[\s\S]*?<\/button>/g, '');
+}
+
 // ---- ana akış ----
 async function main() {
   const all = await fetchProducts();
@@ -492,6 +537,10 @@ async function main() {
   // şimdiye kadar hiç ürün/kategori linki yoktu)
   const homeRows = rows.filter((r) => indexable.includes(r.cat));
   injectBetween('index.html', 'CATEGORIES', homeCategoriesHtml(homeRows));
+  const topCats = await fetchTopCategories();
+  injectBetween('index.html', 'HOMEHERO', homeHeroHtml(topCats));
+  injectBetween('index.html', 'HOMEGRID', homeTilesHtml(topCats));
+  injectBetween('index.html', 'HOMEPRODUCTS', homeProductsHtml(homeRows, new Set()));
 
   /* Elle bakımlı sayfalara ortak varlık grafiği.
      Elle JSON yapıştırmak yerine enjekte ediliyor: aynı @id ile farklı içerik
