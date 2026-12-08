@@ -155,3 +155,70 @@ a.home-perk:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
 @media (prefers-reduced-motion: reduce) {
   .announce-item::before { animation: none; }
 }
+
+/* ---- üyelik daveti (signup-popup.js) ---- */
+.signup-pop {
+  /* mobil: alttan açılan panel */
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  margin: auto 0 0; padding: 0;
+  border: 0; border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  background: #fff; color: var(--ink);
+  box-shadow: 0 -12px 48px rgba(0,0,0,0.25);
+}
+.signup-pop[open] { animation: signupIn 320ms var(--ease); }
+.signup-pop::backdrop { background: rgba(15,8,10,0.55); }
+@keyframes signupIn { from { opacity: 0; transform: translateY(24px); } }
+.signup-pop-close {
+  position: absolute; top: 6px; right: 6px; z-index: 1;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: transparent;
+  color: #fff; font-size: 28px; line-height: 1; cursor: pointer;
+}
+.signup-pop-head {
+  position: relative;
+  min-height: 104px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 18px 20px;
+  color: #fff;
+  background: linear-gradient(120deg, #1d0b0f 0%, #4f1e23 62%, #7a2c30 100%);
+}
+.signup-pop-head h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+.signup-pop-eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #f5d58a;
+}
+.signup-pop-head img {
+  position: absolute; right: 44px; bottom: 4px;
+  width: 100px; height: 100px; object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.45));
+}
+.signup-pop-body { padding: 18px 20px calc(14px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.signup-pop-body ul { margin: 0 0 18px; padding: 0; list-style: none; text-align: left; }
+.signup-pop-body li { position: relative; padding: 5px 0 5px 28px; font-size: 14px; }
+.signup-pop-body li::before {
+  content: "✓";
+  position: absolute; left: 0; top: 5px;
+  color: #b8892f; font-weight: 800;
+}
+.signup-pop-btn {
+  width: 100%; min-height: 48px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(135deg, #f7e1a0, #d9b25c); color: #2a1408;
+  font: inherit; font-size: 15px; font-weight: 700;
+}
+.signup-pop-link {
+  min-height: 44px; margin-top: 4px;
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; color: var(--ink-2); text-decoration: underline;
+}
+@media (min-width: 768px) {
+  .signup-pop { width: 420px; margin: auto; border-radius: 18px; }
+  .signup-pop-head { min-height: 140px; padding: 24px 28px; }
+  .signup-pop-head img { width: 130px; height: 130px; }
+  .signup-pop-body { padding: 22px 28px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signup-pop[open] { animation: none; }
+}
