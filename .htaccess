@@ -24,6 +24,16 @@
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # ---- BAKIM MODU (başlangıç) — kapatmak için bu bloğu sil ----
+  # Tüm ziyaretçiler 503 + bakim.html görür (503: Google sayfaları indeksten
+  # düşürmez, "geçici" sayar). Açık kalanlar: admin paneli ve dosyaları,
+  # robots.txt, .well-known (SSL yenileme).
+  RewriteCond %{REQUEST_URI} !^/(bakim|admin)\.html$
+  RewriteCond %{REQUEST_URI} !^/(robots\.txt$|\.well-known/)
+  RewriteCond %{REQUEST_URI} !\.(css|js|png|jpe?g|webp|avif|svg|ico|woff2?)$
+  RewriteRule ^ - [R=503,L]
+  # ---- BAKIM MODU (bitiş) ----
+
   # ---- 1c) Yeni ürünün statik sayfası henüz üretilmediyse 404 verme ----
   # Admin'den ürün eklenince DB'ye düşer ve katalogda görünür, ama statik
   # urun-<slug>.html dosyası ancak gece rebuild'inde üretilir. Dosya yoksa
@@ -32,6 +42,9 @@
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^urun-[A-Za-z0-9._-]+\.html$ /product.html [L]
 </IfModule>
+
+# Bakım modunda 503 yanıtının gövdesi
+ErrorDocument 503 /bakim.html
 
 # ---- 2) Güvenlik başlıkları ----
 <IfModule mod_headers.c>
