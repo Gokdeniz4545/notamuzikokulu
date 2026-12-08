@@ -454,7 +454,7 @@ function homeHeroHtml(cats) {
   return `
     <div class="home-hero">
       <div class="home-hero-text">
-        <p class="home-hero-eyebrow">Açılışa özel %10 indirim</p>
+        <p class="home-hero-eyebrow">Seçili ürünlerde indirim</p>
         <p class="home-hero-title">Enstrümanını seç, çalmaya başla</p>
         <a class="home-hero-btn" href="products.html">Alışverişe Başla</a>
       </div>
